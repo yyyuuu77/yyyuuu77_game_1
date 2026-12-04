@@ -82,9 +82,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -200.0
-offset_top = -200.0
+offset_top = -230.0
 offset_right = 200.0
-offset_bottom = 200.0
+offset_bottom = 170.0
 grow_horizontal = 2
 grow_vertical = 2
 focus_mode = 0
@@ -100,13 +100,12 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -400.0
-offset_top = 215.0
+offset_top = 185.0
 offset_right = 400.0
-offset_bottom = 295.0
-grow_horizontal = 2
+offset_bottom = 330.0
 
 [node name="ReserveBar" type="ProgressBar" parent="ReservePanel"]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
 step = 0.01
 show_percentage = false
@@ -117,6 +116,37 @@ theme_override_font_sizes/font_size = 26
 text = "埋蔵量"
 horizontal_alignment = 1
 
+[node name="CrackBar" type="ProgressBar" parent="ReservePanel"]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+step = 0.01
+show_percentage = false
+
+[node name="CrackLabel" type="Label" parent="ReservePanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "ひび割れ"
+horizontal_alignment = 1
+
+[node name="PlayerShop" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 0.5
+anchor_right = 0.0
+anchor_bottom = 0.5
+offset_left = 60.0
+offset_top = -230.0
+offset_right = 430.0
+offset_bottom = 170.0
+theme_override_constants/separation = 20
+
+[node name="PlayerXpLabel" type="Label" parent="PlayerShop"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "マイナー経験値"
+horizontal_alignment = 1
+
 [node name="MinerLabel" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = -1
@@ -125,14 +155,14 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -400.0
-offset_top = -230.0
+offset_top = -200.0
 offset_right = 400.0
-offset_bottom = -195.0
+offset_bottom = -165.0
 grow_horizontal = 2
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 
-[node name="Shop" type="HBoxContainer" parent="."]
+[node name="CoinShop" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -140,42 +170,12 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -940.0
-offset_top = -185.0
+offset_top = -160.0
 offset_right = 940.0
-offset_bottom = -35.0
+offset_bottom = -20.0
 grow_horizontal = 2
 theme_override_constants/separation = 20
 alignment = 1
-
-[node name="UpgradeButton" type="Button" parent="Shop"]
-custom_minimum_size = Vector2(350, 150)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 30
-
-[node name="MinerButton" type="Button" parent="Shop"]
-custom_minimum_size = Vector2(350, 150)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 30
-
-[node name="RegenButton" type="Button" parent="Shop"]
-custom_minimum_size = Vector2(350, 150)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 30
-
-[node name="CapacityButton" type="Button" parent="Shop"]
-custom_minimum_size = Vector2(350, 150)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 30
-
-[node name="XpButton" type="Button" parent="Shop"]
-custom_minimum_size = Vector2(350, 150)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 30
 
 [node name="SfxPlayer" type="Node" parent="."]
 script = ExtResource("6_sfx")

@@ -1,19 +1,16 @@
 class_name LevelSystem
 extends RefCounted
-## レベルと経験値を管理する。必要経験値の式は Balance にある。
+## ダイヤのレベルとダイヤ経験値を管理する。必要経験値の式は Balance にある。
 
 ## 経験値かレベルが変化したときに発行される。
 signal changed
 
 var level: int = 1
-## 経験値は小数で持つ（採掘機や経験値強化の端数を捨てないため）。
+## 経験値は小数で持つ（採掘機や倍率の端数を捨てないため）。
 var xp: float = 0.0
 
-## 小数を足し続けたときの誤差で、レベルアップが1回遅れるのを防ぐための許容値。
-const _XP_EPSILON: float = 1.0e-6
 
-
-func xp_required() -> int:
+func xp_required() -> float:
 	return Balance.xp_required(level)
 
 
@@ -22,7 +19,8 @@ func add_xp(amount: float) -> void:
 	if amount <= 0.0:
 		return
 	xp += amount
-	while xp >= xp_required() - _XP_EPSILON:
+	# 小数を足し続けた誤差でレベルアップが遅れないように EPSILON を許容する。
+	while xp >= xp_required() - Balance.EPSILON:
 		xp = maxf(xp - xp_required(), 0.0)
 		level += 1
 	changed.emit()
