@@ -18,6 +18,9 @@ const BIG_SOUND_INTERVAL: int = 10
 @onready var _reserve_label: Label = $ReservePanel/ReserveLabel
 @onready var _upgrade_button: Button = $Shop/UpgradeButton
 @onready var _miner_button: Button = $Shop/MinerButton
+@onready var _regen_button: Button = $Shop/RegenButton
+@onready var _capacity_button: Button = $Shop/CapacityButton
+@onready var _xp_button: Button = $Shop/XpButton
 @onready var _miner_label: Label = $MinerLabel
 @onready var _sfx: SfxPlayer = $SfxPlayer
 
@@ -34,6 +37,9 @@ func _ready() -> void:
 	_diamond_button.pressed.connect(_on_diamond_pressed)
 	_upgrade_button.pressed.connect(_state.try_buy_upgrade)
 	_miner_button.pressed.connect(_state.try_buy_miner)
+	_regen_button.pressed.connect(_state.try_buy_regen_upgrade)
+	_capacity_button.pressed.connect(_state.try_buy_capacity_upgrade)
+	_xp_button.pressed.connect(_state.try_buy_xp_upgrade)
 
 	_on_coins_changed(_state.get_coins())
 	_refresh_level()
@@ -68,7 +74,7 @@ func _refresh_level() -> void:
 	_level_label.text = "Lv %d" % _state.levels.level
 	_xp_bar.max_value = _state.levels.xp_required()
 	_xp_bar.value = _state.levels.xp
-	_xp_label.text = "経験値 %d / %d" % [_state.levels.xp, _state.levels.xp_required()]
+	_xp_label.text = "経験値 %d / %d" % [floori(_state.levels.xp), _state.levels.xp_required()]
 
 
 func _refresh_reserve() -> void:
@@ -87,9 +93,26 @@ func _refresh_shop() -> void:
 		_state.coins_per_mine() + 1,
 		NumberFormat.format(_state.upgrade_cost()),
 	]
-	_miner_button.text = "自動採掘機（%d台）\n毎秒 埋蔵量1を採掘\n価格 %s" % [
+	_miner_button.text = "自動採掘機（%d台）\n毎秒 埋蔵量%.1fを採掘\n価格 %s" % [
 		_state.miner_count,
+		Balance.MINER_RESERVE_PER_SECOND,
 		NumberFormat.format(_state.miner_cost()),
+	]
+	_regen_button.text = "回復量アップ（%d回）\n毎秒の回復 +%.1f\n価格 %s" % [
+		_state.regen_upgrade_count,
+		Balance.REGEN_UPGRADE_BONUS,
+		NumberFormat.format(_state.regen_upgrade_cost()),
+	]
+	_capacity_button.text = "貯蔵量アップ（%d回）\n最大埋蔵量 +%d\n価格 %s" % [
+		_state.capacity_upgrade_count,
+		roundi(Balance.CAPACITY_UPGRADE_BONUS),
+		NumberFormat.format(_state.capacity_upgrade_cost()),
+	]
+	_xp_button.text = "経験値アップ（%d回）\n獲得経験値 %.2f → %.2f\n価格 %s" % [
+		_state.xp_upgrade_count,
+		_state.xp_per_mine(),
+		Balance.xp_per_reserve(_state.xp_upgrade_count + 1),
+		NumberFormat.format(_state.xp_upgrade_cost()),
 	]
 	_refresh_shop_availability()
 	_refresh_miner_label()
@@ -99,6 +122,9 @@ func _refresh_shop() -> void:
 func _refresh_shop_availability() -> void:
 	_upgrade_button.disabled = _state.get_coins() < _state.upgrade_cost()
 	_miner_button.disabled = _state.get_coins() < _state.miner_cost()
+	_regen_button.disabled = _state.get_coins() < _state.regen_upgrade_cost()
+	_capacity_button.disabled = _state.get_coins() < _state.capacity_upgrade_cost()
+	_xp_button.disabled = _state.get_coins() < _state.xp_upgrade_cost()
 
 
 func _refresh_miner_label() -> void:

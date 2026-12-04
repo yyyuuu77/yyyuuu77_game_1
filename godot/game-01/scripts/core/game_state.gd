@@ -19,6 +19,9 @@ var reserve: MineReserve = MineReserve.new()
 
 var upgrade_count: int = 0
 var miner_count: int = 0
+var regen_upgrade_count: int = 0
+var capacity_upgrade_count: int = 0
+var xp_upgrade_count: int = 0
 ## 直近の tick で実際に働いた採掘機の台数。埋蔵量が足りないと miner_count より小さくなる。
 var active_miners: float = 0.0
 
@@ -26,7 +29,7 @@ var _coins: float = 0.0
 
 
 func _init() -> void:
-	levels.changed.connect(_on_level_changed)
+	levels.changed.connect(_apply_reserve_stats)
 
 
 ## 現在のコイン残高を返す。
@@ -55,12 +58,28 @@ func miner_cost() -> float:
 	return Balance.miner_cost(miner_count)
 
 
+func regen_upgrade_cost() -> float:
+	return Balance.regen_upgrade_cost(regen_upgrade_count)
+
+
+func capacity_upgrade_cost() -> float:
+	return Balance.capacity_upgrade_cost(capacity_upgrade_count)
+
+
+func xp_upgrade_cost() -> float:
+	return Balance.xp_upgrade_cost(xp_upgrade_count)
+
+
+## 埋蔵量1を掘ったときに得られる経験値（クリックと採掘機で共通）。
+func xp_per_mine() -> float:
+	return Balance.xp_per_reserve(xp_upgrade_count)
+
+
 ## ダイヤがクリックされたときの処理。埋蔵量が足りなければ何も起きず false を返す。
 func try_click_diamond() -> bool:
 	if not reserve.try_consume(Balance.RESERVE_PER_CLICK):
 		return false
-	add_coins(coins_per_mine())
-	levels.add_xp(Balance.XP_PER_CLICK)
+	_gain_from_mining(Balance.RESERVE_PER_CLICK)
 	return true
 
 
@@ -80,6 +99,32 @@ func try_buy_miner() -> bool:
 	return true
 
 
+func try_buy_regen_upgrade() -> bool:
+	if not _try_spend(regen_upgrade_cost()):
+		return false
+	regen_upgrade_count += 1
+	_apply_reserve_stats()
+	purchases_changed.emit()
+	return true
+
+
+func try_buy_capacity_upgrade() -> bool:
+	if not _try_spend(capacity_upgrade_cost()):
+		return false
+	capacity_upgrade_count += 1
+	_apply_reserve_stats()
+	purchases_changed.emit()
+	return true
+
+
+func try_buy_xp_upgrade() -> bool:
+	if not _try_spend(xp_upgrade_cost()):
+		return false
+	xp_upgrade_count += 1
+	purchases_changed.emit()
+	return true
+
+
 ## 時間を delta 秒進める。埋蔵量の回復のあとに自動採掘を行う。
 func tick(delta: float) -> void:
 	if delta <= 0.0:
@@ -94,7 +139,7 @@ func _run_miners(delta: float) -> void:
 	var demand: float = miner_count * Balance.MINER_RESERVE_PER_SECOND * delta
 	var floor_amount: float = reserve.max_amount * Balance.MINER_RESERVE_FLOOR_RATIO
 	var mined: float = reserve.take_above(floor_amount, demand)
-	add_coins(mined * coins_per_mine())
+	_gain_from_mining(mined)
 	_set_active_miners(mined / (Balance.MINER_RESERVE_PER_SECOND * delta))
 
 
@@ -113,5 +158,11 @@ func _try_spend(cost: float) -> bool:
 	return true
 
 
-func _on_level_changed() -> void:
-	reserve.apply_level(levels.level)
+## 掘った埋蔵量に応じてコインと経験値を得る。
+func _gain_from_mining(mined: float) -> void:
+	add_coins(mined * coins_per_mine())
+	levels.add_xp(mined * xp_per_mine())
+
+
+func _apply_reserve_stats() -> void:
+	reserve.apply_stats(levels.level, regen_upgrade_count, capacity_upgrade_count)

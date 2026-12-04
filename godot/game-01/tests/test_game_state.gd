@@ -11,6 +11,7 @@ func _initialize() -> void:
 	_test_empty_reserve()
 	_test_purchases()
 	_test_miners()
+	_test_extra_upgrades()
 	print("失敗: %d件" % _failures)
 	quit(1 if _failures > 0 else 0)
 
@@ -62,9 +63,31 @@ func _test_miners() -> void:
 		state.try_buy_miner()
 	var before: float = state.get_coins()
 	state.tick(1.0)
-	_check(is_equal_approx(state.get_coins() - before, 3.0), "3台が毎秒3コイン")
-	_check(state.levels.xp == 0, "採掘機は経験値を増やさない")
+	_check(is_equal_approx(state.get_coins() - before, 0.3), "3台が毎秒0.3コイン")
+	_check(is_equal_approx(state.levels.xp, 0.3), "採掘機も経験値を得る")
+	# 埋蔵量が下限まで減った状態にしてから、回復量より多い台数を働かせる。
+	state.miner_count = 100
 	for i in 600:
 		state.tick(0.1)
-	_check(is_equal_approx(state.reserve.amount, 25.0), "下限50%は残る")
-	_check(is_equal_approx(state.active_miners, 1.0), "下限では回復量ぶんだけ稼働")
+	# 下限では回復量ぶんしか掘れない（毎秒の回復量 ÷ 1台の採掘量 = 稼働台数）。
+	var floor_amount: float = state.reserve.max_amount * Balance.MINER_RESERVE_FLOOR_RATIO
+	_check(is_equal_approx(state.reserve.amount, floor_amount), "下限50%は残る")
+	var expected: float = state.reserve.regen_per_second / Balance.MINER_RESERVE_PER_SECOND
+	_check(is_equal_approx(state.active_miners, expected), "下限では回復量ぶんだけ稼働")
+
+
+func _test_extra_upgrades() -> void:
+	_check(Balance.regen_upgrade_cost(1) == 75.0, "回復強化の価格")
+	_check(Balance.capacity_upgrade_cost(1) == 42.0, "貯蔵強化の価格")
+	_check(Balance.xp_upgrade_cost(1) == 160.0, "経験値強化の価格")
+	var state := GameState.new()
+	state.add_coins(180.0)
+	_check(state.try_buy_regen_upgrade(), "回復強化を購入")
+	_check(state.try_buy_capacity_upgrade(), "貯蔵強化を購入")
+	_check(state.try_buy_xp_upgrade() and state.get_coins() == 0.0, "経験値強化を購入")
+	_check(is_equal_approx(state.reserve.regen_per_second, 1.2), "回復量 +0.2")
+	_check(state.reserve.max_amount == 70.0 and state.reserve.amount == 50.0, "最大 +20、現在値は据え置き")
+	for i in 8:
+		state.try_click_diamond()
+	_check(state.levels.level == 2 and is_equal_approx(state.levels.xp, 0.0), "1.25×8でLv2")
+	_check(state.reserve.max_amount == 80.0, "レベル分と強化分が両方乗る")

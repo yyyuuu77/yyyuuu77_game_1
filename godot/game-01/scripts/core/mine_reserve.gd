@@ -1,6 +1,6 @@
 class_name MineReserve
 extends RefCounted
-## ダイヤの埋蔵量。掘ると減り、時間で回復する。最大値と回復速度はレベルで決まる。
+## ダイヤの埋蔵量。掘ると減り、時間で回復する。最大値と回復速度はレベルと強化回数で決まる。
 
 ## 現在値か最大値が変化したときに発行される。
 signal changed
@@ -10,15 +10,15 @@ var max_amount: float
 var regen_per_second: float
 
 
-func _init(level: int = 1) -> void:
-	apply_level(level)
+func _init() -> void:
+	apply_stats(1, 0, 0)
 	amount = max_amount
 
 
-## レベルに応じて最大値と回復速度を更新する。現在値は回復させない。
-func apply_level(level: int) -> void:
-	max_amount = Balance.reserve_max(level)
-	regen_per_second = Balance.reserve_regen(level)
+## レベルと強化回数から最大値と回復速度を更新する。現在値は回復させない。
+func apply_stats(level: int, regen_upgrades: int, capacity_upgrades: int) -> void:
+	max_amount = Balance.reserve_max(level, capacity_upgrades)
+	regen_per_second = Balance.reserve_regen(level, regen_upgrades)
 	changed.emit()
 
 
