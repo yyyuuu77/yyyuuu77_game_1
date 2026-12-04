@@ -1,0 +1,64 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main.gd" id="1_main"]
+[ext_resource type="Texture2D" path="res://assets/images/diamond.png" id="2_diamond"]
+[ext_resource type="Texture2D" path="res://assets/images/coin.png" id="3_coin"]
+[ext_resource type="AudioStream" path="res://assets/audio/se/coin_few.mp3" id="4_few"]
+[ext_resource type="AudioStream" path="res://assets/audio/se/coin_many.mp3" id="5_many"]
+[ext_resource type="Script" path="res://scripts/ui/sfx_player.gd" id="6_sfx"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+sfx_click = ExtResource("4_few")
+sfx_click_big = ExtResource("5_many")
+
+[node name="CoinDisplay" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 60.0
+offset_right = 300.0
+offset_bottom = 160.0
+grow_horizontal = 2
+alignment = 1
+
+[node name="CoinIcon" type="TextureRect" parent="CoinDisplay"]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinLabel" type="Label" parent="CoinDisplay"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "0"
+
+[node name="DiamondButton" type="TextureButton" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -200.0
+offset_right = 200.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("2_diamond")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="SfxPlayer" type="Node" parent="."]
+script = ExtResource("6_sfx")
